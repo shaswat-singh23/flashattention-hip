@@ -10,4 +10,20 @@ def attention_streaming(Q, K, V, Bc=16):
       - N does not have to be a multiple of Bc.
       - Must stay finite when scores are large.
     """
-    raise NotImplementedError
+    N = Q.shape[0]
+    d = Q.shape[1]
+    m = np.full((N,1), -np.inf, dtype = np.float64)
+    l = np.full((N,1), 0, dtype = np.float64)
+    o = np.full((N,d), 0, dtype = np.float64)
+    for j0 in range(0, N, Bc):
+        block = (Q@K[j0:j0+Bc].T)/np.sqrt(d)
+        mprime = np.maximum(m, block.max(axis=1, keepdims = True))
+        alpha = np.exp(m-mprime)
+        p = np.exp(block - mprime)
+        l = alpha * l + p.sum(axis = 1, keepdims = True)
+        o = alpha * o + p@V[j0:j0+Bc]
+        m = mprime
+    return np.divide(o,l)
+
+
+    #raise NotImplementedError
