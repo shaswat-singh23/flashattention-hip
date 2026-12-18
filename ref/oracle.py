@@ -10,8 +10,8 @@ def attention_streaming(Q, K, V, Bc=16):
       - N does not have to be a multiple of Bc.
       - Must stay finite when scores are large.
     """
-    N = Q.shape[0]
-    d = Q.shape[1]
+    N = K.shape[0]
+    d = K.shape[1]
     m = np.full((N,1), -np.inf, dtype = np.float64)
     l = np.full((N,1), 0, dtype = np.float64)
     o = np.full((N,d), 0, dtype = np.float64)
